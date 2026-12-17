@@ -2,10 +2,17 @@
 
 Скрипты и сырые результаты бенчмарков к серии статей на Хабре про скорость интеграционных тестов.
 
-- **Часть 1** — [«Ваши тесты медленные не из-за базы данных. Я измерил»](https://habr.com/ru/articles/1045923/): scope фикстур, `TRUNCATE → DELETE`, argon2 — с ≈30 мин до 1.8 мин (**×16.5**).
-- **Часть 2** — pytest-xdist *(ссылка после публикации)*: параллелизм **поверх** правок части 1 — ещё ×3.4, и где он упирается в потолок.
+> **English summary.** Profiling notes, scripts and raw measurements for a private Python backend.
+> Part 1: 3,316 pytest tests, 1,795 s → 109 s in a single process (fixture scope, DB cleanup, test-only Argon2 parameters).
+> Part 2 — [Parallel execution with pytest-xdist](https://habr.com/ru/articles/1047134/). This experiment uses a later version of the test suite with 3,477 tests: 94 s → 28 s.
+> All numbers are local runs on one laptop (MacBook Pro M4 Max, Docker Desktop), median of several runs. They are not CI timings, and the measured codebase is private, so the scripts cannot be run as is.
 
-Проект: бэкенд на Litestar + SQLAlchemy (asyncpg) + PostgreSQL 18 + Redis 8, почти все тесты интеграционные — ходят в настоящую БД через реальный ASGI-сервер. Замеры локальные (MacBook Pro M4 Max, контейнеры в Docker Desktop), медиана из нескольких прогонов.
+- **Часть 1** — [«Ваши тесты медленные не из-за базы данных. Я измерил»](https://habr.com/ru/articles/1045923/): scope фикстур, `TRUNCATE → DELETE`, argon2 — с ≈30 мин до 1.8 мин (**×16.5**).
+- **Часть 2** — [«Чтобы ваши тесты работали быстрее, нужен простой советский… xdist»](https://habr.com/ru/articles/1047134/): параллелизм **поверх** правок части 1 — ещё ×3.4, и где он упирается в потолок. Эксперимент проведён на более поздней версии сьюта — 3477 тестов, поэтому цифры частей 1 и 2 не складываются в одно измерение.
+
+Проект: бэкенд на Litestar + SQLAlchemy (asyncpg) + PostgreSQL 18 + Redis 8, почти все тесты интеграционные — ходят в настоящую БД через реальный ASGI-сервер.
+
+**Условия измерений:** кодовая база закрытая; все замеры — локальный запуск на одном ноутбуке (MacBook Pro M4 Max, контейнеры в Docker Desktop), медиана из нескольких прогонов. Это не время CI.
 
 > **Это референс, а не готовый инструмент.** Проект приватный: скрипты — с путями и фрагментами его тестовой инфраструктуры (в части 2 путь к репозиторию вынесен в `PROJECT_DIR`). Запустить «как есть» не выйдет; адаптировать под свой проект — дело получаса.
 
@@ -86,7 +93,7 @@ VARIANTS="baseline truncate" bash run.sh # подмножество вариан
 
 ## Часть 2: pytest-xdist
 
-*(ссылка после публикации)*
+Статья: [«Чтобы ваши тесты работали быстрее, нужен простой советский… xdist. Я измерил. Часть 2»](https://habr.com/ru/articles/1047134/). Этот эксперимент использует более позднюю версию тестового набора — 3477 тестов.
 
 ![Кривая «воркеры → время» против идеала](images/scaling_vs_ideal.png)
 
